@@ -16,6 +16,13 @@ const poolConfig = process.env.DATABASE_URL
         port: process.env.DB_PORT,
     };
 
+// Debug log to check what we are connecting to
+if (process.env.DATABASE_URL) {
+    console.log("Using DATABASE_URL for connection.");
+} else {
+    console.log(`Using individual DB params. Host: ${process.env.DB_HOST}, User: ${process.env.DB_USER}, DB: ${process.env.DB_NAME}`);
+}
+
 const pool = new Pool(poolConfig);
 
 module.exports = pool;
