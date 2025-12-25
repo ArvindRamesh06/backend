@@ -12,7 +12,7 @@ process.on("unhandledRejection", (reason) => {
 const app = require("./src/app");
 const initializeDatabase = require("./src/config/initDb");
 
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 
 async function startServer() {
     await initializeDatabase();
