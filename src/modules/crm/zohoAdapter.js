@@ -20,7 +20,7 @@ async function getValidAccessToken() {
         params.append("grant_type", "refresh_token");
 
         const response = await axios.post(
-            "https://accounts.zoho.com/oauth/v2/token",
+            "https://accounts.zoho.in/oauth/v2/token",
             params
         );
 
@@ -42,7 +42,7 @@ async function getValidAccessToken() {
     }
 }
 
-async function pushLead(lead) {
+async function pushLead(lead, isRetry = false) {
     /*
       lead = {
         name,
@@ -77,7 +77,7 @@ async function pushLead(lead) {
         };
 
         return axios.post(
-            "https://www.zohoapis.com/crm/v2/Leads",
+            "https://www.zohoapis.in/crm/v2/Leads",
             payload,
             {
                 headers: {
@@ -88,7 +88,8 @@ async function pushLead(lead) {
     };
 
     try {
-        const res = await makeRequest();
+        // Pass isRetry (which is true on recursion) to force token refresh
+        const res = await makeRequest(isRetry);
         return res.data;
     } catch (error) {
         // Check if error is 401 INVALID_TOKEN
