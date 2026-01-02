@@ -63,17 +63,19 @@ if (process.env.NODE_ENV === 'production') {
 // If we're not in production then log to the `console` with the format:
 // `${info.level}: ${info.message} JSON.stringify({ ...rest }) `
 //
-if (process.env.NODE_ENV !== 'production') {
-    logger.add(new winston.transports.Console({
-        format: winston.format.combine(
-            winston.format.colorize(),
-            winston.format.printf(({ timestamp, level, message, ...meta }) => {
-                // If meta object is empty, don't print it
-                const metaString = Object.keys(meta).length ? JSON.stringify(meta) : '';
-                return `${timestamp} [${level}]: ${message} ${metaString}`;
-            })
-        ),
-    }));
-}
+//
+// Log to the `console` in all environments.
+// Cloud providers (Render, AWS, Heroku) capture stdout/stderr.
+//
+logger.add(new winston.transports.Console({
+    format: winston.format.combine(
+        winston.format.colorize(), // Optional: might want to disable color in prod if it messes up logs, but usually fine
+        winston.format.printf(({ timestamp, level, message, ...meta }) => {
+            // If meta object is empty, don't print it
+            const metaString = Object.keys(meta).length ? JSON.stringify(meta) : '';
+            return `${timestamp} [${level}]: ${message} ${metaString}`;
+        })
+    ),
+}));
 
 module.exports = logger;

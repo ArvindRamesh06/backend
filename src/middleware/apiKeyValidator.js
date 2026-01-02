@@ -72,7 +72,12 @@ function validateOrigin(req, res, next, keyData) {
     const origin = req.get("Origin");
 
     if (keyData.allowed_origins && keyData.allowed_origins.length > 0) {
-        if (!origin || !keyData.allowed_origins.includes(origin)) {
+        // Allow if wildcard '*' is present
+        if (keyData.allowed_origins.includes("*")) {
+            // pass
+        }
+        // Otherwise strictly check the origin
+        else if (!origin || !keyData.allowed_origins.includes(origin)) {
             logger.warn(`[Auth] Blocked Origin: ${origin} for Key: ${keyData.website_name}`);
             return res.status(403).json({
                 status: "error",
