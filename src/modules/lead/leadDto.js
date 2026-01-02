@@ -1,7 +1,8 @@
 const { z } = require("zod");
 
 const leadSchema = z.object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
+    firstName: z.string().min(2, "First Name must be at least 2 characters"),
+    lastName: z.string().min(1, "Last Name is required"),
     email: z.string().email("Invalid email address"),
     phone: z.string().regex(/^\d{10}$/, "Phone must be exactly 10 digits"),
     country_code: z.string().optional().default("+91"),
@@ -12,7 +13,8 @@ const leadSchema = z.object({
 
 class LeadDTO {
     constructor(data) {
-        this.name = data.name;
+        this.firstName = data.firstName;
+        this.lastName = data.lastName;
         this.email = data.email;
         this.phone = data.phone;
         this.country_code = data.country_code;
@@ -22,13 +24,9 @@ class LeadDTO {
     }
 
     static validate(data) {
-        // Pre-process phone to remove spaces before Zod sees it, 
-        // OR let Zod transform it. Let's use Zod transform for cleaner code.
-        // Actually, schema above expects 10 digits.
-        // I'll make a more permissive schema that transforms input.
-
         const refinedSchema = z.object({
-            name: z.string().min(3, "Name must be more than 2 characters"),
+            firstName: z.string().min(2, "First Name must be at least 2 characters"),
+            lastName: z.string().min(1, "Last Name is required"),
             email: z.string().email("Invalid email address"),
             phone: z.string()
                 .transform(val => val.replace(/\s+/g, ""))
