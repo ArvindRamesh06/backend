@@ -42,7 +42,7 @@ async function getValidAccessToken() {
     }
 }
 
-async function pushLead(lead) {
+async function pushLead(lead, isRetry = false) {
     /*
       lead = {
         name,
@@ -67,7 +67,8 @@ async function pushLead(lead) {
         const payload = {
             data: [
                 {
-                    Last_Name: lead.name,
+                    First_Name: lead.firstName,
+                    Last_Name: lead.lastName,
                     Email: lead.email,
                     Phone: `${lead.country_code}${lead.phone}`,
                     Lead_Source: lead.source || "Website",

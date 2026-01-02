@@ -3,14 +3,15 @@ const pool = require("../../config/database");
 async function createLead(data) {
     const query = `
         INSERT INTO leads (
-            name, country_code, phone, email, source, device_type,
+            first_name, last_name, country_code, phone, email, source, device_type,
             ip_address, city, region, country, timezone, latitude, longitude
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         RETURNING *;
     `;
 
     const values = [
-        data.name,
+        data.first_name,
+        data.last_name,
         data.country_code,
         data.phone,
         data.email,
@@ -33,14 +34,15 @@ async function createAssessmentLead(data) {
     // and not passed in the initial lead capture phase handled by leadService.js
     const query = `
         INSERT INTO assessment_leads (
-            name, country_code, phone, email, device_type,
+            first_name, last_name, country_code, phone, email, device_type,
             ip_address, city, region, country, timezone, latitude, longitude
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         RETURNING *;
     `;
 
     const values = [
-        data.name,
+        data.first_name,
+        data.last_name,
         data.country_code,
         data.phone,
         data.email,
@@ -79,9 +81,20 @@ async function updateScore(id, data) {
     return await pool.query(query, values);
 }
 
+async function updateCrmStatus(table, id, status) {
+    // Basic validation to prevent SQL injection on table name
+    const allowedTables = ['leads', 'assessment_leads'];
+    if (!allowedTables.includes(table)) {
+        throw new Error("Invalid table name for CRM status update");
+    }
+    const query = `UPDATE ${table} SET crm_status = $1 WHERE id = $2`;
+    await pool.query(query, [status, id]);
+}
+
 module.exports = {
     createLead,
     createAssessmentLead,
     getAssessmentLeadById,
-    updateScore
+    updateScore,
+    updateCrmStatus
 };

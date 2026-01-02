@@ -7,7 +7,8 @@ async function initializeDatabase() {
             CREATE TABLE IF NOT EXISTS assessment_leads (
                 id SERIAL PRIMARY KEY,
 
-                name VARCHAR(255) NOT NULL,
+                first_name VARCHAR(255) NOT NULL,
+                last_name VARCHAR(255) NOT NULL,
                 country_code VARCHAR(10) DEFAULT '+91',
                 phone VARCHAR(50) NOT NULL, 
                 email VARCHAR(255) NOT NULL,
@@ -28,6 +29,8 @@ async function initializeDatabase() {
                 latitude FLOAT,
                 longitude FLOAT,
 
+                crm_status BOOLEAN DEFAULT FALSE,
+
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE(phone, email) 
             );
@@ -35,7 +38,8 @@ async function initializeDatabase() {
             CREATE TABLE IF NOT EXISTS leads (
                 id SERIAL PRIMARY KEY,
 
-                name VARCHAR(255) NOT NULL,
+                first_name VARCHAR(255) NOT NULL,
+                last_name VARCHAR(255) NOT NULL,
                 country_code VARCHAR(10) DEFAULT '+91',
                 phone VARCHAR(50) NOT NULL,
                 email VARCHAR(255) NOT NULL,
@@ -50,6 +54,8 @@ async function initializeDatabase() {
                 timezone VARCHAR(50),
                 latitude FLOAT,
                 longitude FLOAT,
+
+                crm_status BOOLEAN DEFAULT FALSE,
 
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
