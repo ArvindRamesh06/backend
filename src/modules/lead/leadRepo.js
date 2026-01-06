@@ -35,8 +35,8 @@ async function createAssessmentLead(data) {
     const query = `
         INSERT INTO assessment_leads (
             first_name, last_name, country_code, phone, email, device_type,
-            ip_address, city, region, country, timezone, latitude, longitude
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            ip_address, city, region, country, timezone, latitude, longitude, source
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         RETURNING *;
     `;
 
@@ -53,7 +53,8 @@ async function createAssessmentLead(data) {
         data.country,
         data.timezone,
         data.latitude,
-        data.longitude
+        data.longitude,
+        data.source
     ];
 
     return await pool.query(query, values);

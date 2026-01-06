@@ -17,7 +17,15 @@ const path = require("path");
 
 // Middlewares
 app.use(require("./middleware/contextMiddleware"));
+
+
 app.use(cors());
+
+// Jan 3, 2026
+// app.use(cors({
+//     origin: "http://127.0.0.1:5502"
+// }));
+
 app.use(express.json());
 app.use(requestLogger);
 

@@ -12,6 +12,7 @@ async function initializeDatabase() {
                 country_code VARCHAR(10) DEFAULT '+91',
                 phone VARCHAR(50) NOT NULL, 
                 email VARCHAR(255) NOT NULL,
+                source VARCHAR(50) NOT NULL,
 
                 score INTEGER,
                 challenge_fear TEXT,
