@@ -53,6 +53,11 @@ async function processNewLead(rawData, ip) {
     if (leadData.source && (leadData.source.includes("exclusive-form") || leadData.source.includes("waitlist-form") || leadData.source.includes("junior-page-form") || leadData.source.includes("popup-lead"))) {
         result = await leadRepo.createLead(leadData);
         logLeadCreation("exclusive lead", result.rows[0]);
+    } else if (leadData.source && leadData.source.includes("Referral")) {
+        // NEW LOGIC FOR REFERRALS
+        result = await leadRepo.createReferralLead(leadData);
+        logLeadCreation("referral lead", result.rows[0]);
+        // Note: keeping it separate, so NO backup copy in leads/assessment_leads
     } else {
         result = await leadRepo.createAssessmentLead(leadData);
         logLeadCreation("assessment lead", result.rows[0]);
@@ -60,7 +65,7 @@ async function processNewLead(rawData, ip) {
         // Also insert into leads table (Requested Feature)
         try {
             const dupResult = await leadRepo.createLead({ ...leadData, source: leadData.source || "Assessment" });
-            duplicateLeadId = dupResult.rows[0].id; // Capture ID for status sync
+            duplicateLeadId = dupResult.rows[0].id;
             logger.info(`Also inserted into leads table as '${leadData.source || "Assessment"}'`);
         } catch (err) {
             logger.warn(`Skipped duplicate insert into leads table: ${err.message}`);
@@ -70,32 +75,36 @@ async function processNewLead(rawData, ip) {
     logger.info(`Lead inserted into database (${leadData.source && (leadData.source.includes("exclusive-form") || leadData.source.includes("waitlist-form") || leadData.source.includes("junior-page-form") || leadData.source.includes("popup-lead")) ? "leads" : "assessment_leads"})`);
 
     // Side Effect: CRM Sync (Fire and Forget but track status)
-    const targetTable = (leadData.source && (leadData.source.includes("exclusive-form") || leadData.source.includes("waitlist-form") || leadData.source.includes("junior-page-form"))) ? "leads" : "assessment_leads";
-    const recordId = result.rows[0].id;
+    if (!leadData.source || !leadData.source.includes("Referral")) {
 
-    crm.pushLead({
-        firstName: leadData.first_name,
-        lastName: leadData.last_name,
-        email: leadData.email,
-        phone: leadData.phone,
-        country_code: leadData.country_code,
-        device_type: leadData.device_type,
-        source: leadData.source || "Assessment"
-    })
-        .then(() => {
-            logger.info("Lead pushed to Zoho CRM");
-            const p1 = leadRepo.updateCrmStatus(targetTable, recordId, true);
-            // If we have a duplicate lead, update it too
-            const p2 = duplicateLeadId ? leadRepo.updateCrmStatus('leads', duplicateLeadId, true) : Promise.resolve();
-            return Promise.all([p1, p2]);
+        const targetTable = (leadData.source && (leadData.source.includes("exclusive-form") || leadData.source.includes("waitlist-form") || leadData.source.includes("junior-page-form"))) ? "leads" : "assessment_leads";
+        const recordId = result.rows[0].id;
+
+        crm.pushLead({
+            firstName: leadData.first_name,
+            lastName: leadData.last_name,
+            email: leadData.email,
+            phone: leadData.phone,
+            country_code: leadData.country_code,
+            device_type: leadData.device_type,
+            source: leadData.source || "Assessment"
         })
-        .catch((e) => {
-            logger.error("CRM push failed (non-blocking)", e);
-            const p1 = leadRepo.updateCrmStatus(targetTable, recordId, false);
-            // If we have a duplicate lead, update it too
-            const p2 = duplicateLeadId ? leadRepo.updateCrmStatus('leads', duplicateLeadId, false) : Promise.resolve();
-            return Promise.all([p1, p2]);
-        });
+            .then(() => {
+                logger.info("Lead pushed to Zoho CRM");
+                const p1 = leadRepo.updateCrmStatus(targetTable, recordId, true);
+                // If we have a duplicate lead, update it too
+                const p2 = duplicateLeadId ? leadRepo.updateCrmStatus('leads', duplicateLeadId, true) : Promise.resolve();
+                return Promise.all([p1, p2]);
+            })
+            .catch((e) => {
+                logger.error("CRM push failed (non-blocking)", e);
+                const p1 = leadRepo.updateCrmStatus(targetTable, recordId, false);
+                // If we have a duplicate lead, update it too
+                const p2 = duplicateLeadId ? leadRepo.updateCrmStatus('leads', duplicateLeadId, false) : Promise.resolve();
+                return Promise.all([p1, p2]);
+            });
+
+    }
 
     return result.rows[0];
 }

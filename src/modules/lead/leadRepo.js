@@ -60,6 +60,34 @@ async function createAssessmentLead(data) {
     return await pool.query(query, values);
 }
 
+async function createReferralLead(data) {
+    const query = `
+        INSERT INTO referral_leads (
+            first_name, last_name, country_code, phone, email, device_type,
+            ip_address, city, region, country, timezone, latitude, longitude
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        RETURNING *;
+    `;
+
+    const values = [
+        data.first_name,
+        data.last_name,
+        data.country_code,
+        data.phone,
+        data.email,
+        data.device_type,
+        data.ip_address,
+        data.city,
+        data.region,
+        data.country,
+        data.timezone,
+        data.latitude,
+        data.longitude
+    ];
+
+    return await pool.query(query, values);
+}
+
 async function getAssessmentLeadById(id) {
     const query = `SELECT * FROM assessment_leads WHERE id = $1`;
     return await pool.query(query, [id]);
@@ -97,5 +125,6 @@ module.exports = {
     createAssessmentLead,
     getAssessmentLeadById,
     updateScore,
-    updateCrmStatus
+    updateCrmStatus,
+    createReferralLead
 };
