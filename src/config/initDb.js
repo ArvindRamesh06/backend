@@ -12,6 +12,7 @@ async function initializeDatabase() {
                 country_code VARCHAR(10) DEFAULT '+91',
                 phone VARCHAR(50) NOT NULL, 
                 email VARCHAR(255) NOT NULL,
+                source VARCHAR(50) NOT NULL,
 
                 score INTEGER,
                 challenge_fear TEXT,
@@ -82,6 +83,28 @@ async function initializeDatabase() {
                 is_active BOOLEAN DEFAULT TRUE,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            CREATE TABLE IF NOT EXISTS referral_leads (
+                id SERIAL PRIMARY KEY,
+                first_name VARCHAR(255) NOT NULL,
+                last_name VARCHAR(255) NOT NULL,
+                country_code VARCHAR(10) DEFAULT '+91',
+                phone VARCHAR(50) NOT NULL,
+                email VARCHAR(255) NOT NULL,
+                training_interest BOOLEAN DEFAULT FALSE,
+                device_type VARCHAR(50),
+                ip_address VARCHAR(50),
+                country VARCHAR(50),
+                region VARCHAR(50),
+                city VARCHAR(50),
+                timezone VARCHAR(50),
+                latitude FLOAT,
+                longitude FLOAT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(email),
+                UNIQUE(phone)
+            );
+        
         `);
 
         // Insert default test key if none exists
