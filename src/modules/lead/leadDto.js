@@ -8,7 +8,8 @@ const leadSchema = z.object({
     country_code: z.string().optional().default("+91"),
     source: z.string().optional(),
     device_type: z.string().optional(),
-    ip_address: z.string().optional()
+    ip_address: z.string().optional(),
+    training_interest: z.boolean().optional().default(false)
 });
 
 class LeadDTO {
@@ -21,6 +22,7 @@ class LeadDTO {
         this.source = data.source;
         this.device_type = data.device_type;
         this.ip_address = data.ip_address;
+        this.training_interest = data.training_interest;
     }
 
     static validate(data) {
@@ -34,7 +36,8 @@ class LeadDTO {
             country_code: z.string().optional().default("+91"),
             source: z.string().optional(),
             device_type: z.string().optional(),
-            ip_address: z.string().optional()
+            ip_address: z.string().optional(),
+            training_interest: z.boolean().optional().default(false)
         });
 
         const result = refinedSchema.safeParse(data);

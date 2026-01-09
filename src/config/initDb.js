@@ -91,6 +91,7 @@ async function initializeDatabase() {
                 country_code VARCHAR(10) DEFAULT '+91',
                 phone VARCHAR(50) NOT NULL,
                 email VARCHAR(255) NOT NULL,
+                training_interest BOOLEAN DEFAULT FALSE,
                 device_type VARCHAR(50),
                 ip_address VARCHAR(50),
                 country VARCHAR(50),
